@@ -84,6 +84,6 @@ Cars are stylized, hand-parameterized meshes with shared construction techniques
 
 ### GitHub Pages
 
-The game is at `sloppy-racing/docs/index.html` in `AI-slop`. If GitHub Pages serves `main` from **/ (root)**, test the deployed game with `npm run browser -- https://chxei.github.io/AI-slop/sloppy-racing/docs/`.
+[Play Sloppy Racing](https://chxei.github.io/AI-slop/sloppy-racing/). The [shared Pages workflow](../.github/workflows/pages.yml) publishes the contents of `sloppy-racing/docs/` on pushes to `main`. Commit the rebuilt `docs/index.html` with game changes. To test the deployment, run `npm run browser -- https://chxei.github.io/AI-slop/sloppy-racing/` from `sloppy-racing/`.
 
 Three.js is distributed under MIT. Barlow Condensed and Noto Sans Georgian are distributed under SIL OFL 1.1. The build carries their notices. Model and manufacturer names identify the vehicles. This project is independent of the manufacturers.

@@ -226,7 +226,7 @@ async function check(software) {
     if (url === local) {
       assert.deepEqual(network, [])
       // Emulate the static project URL while still denying network access.
-      const projectUrl = 'https://example.test/AI-slop/sloppy-racing/docs/'
+      const projectUrl = 'https://example.test/AI-slop/sloppy-racing/'
       await page.route(projectUrl, (route) =>
         route.fulfill({
           contentType: 'text/html',
