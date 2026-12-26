@@ -43,7 +43,7 @@ Bindings use physical key locations on English and Georgian keyboards. Use Tab a
 
 ## Development
 
-Node.js 24 and npm are used to build and test. Dependencies are locked. Install them only when modifying the game.
+Run these commands from `sloppy-racing/` with Node.js 24 and npm. Dependencies are locked. Install them only when modifying the game.
 
 ```sh
 npm ci
@@ -84,6 +84,6 @@ Cars are stylized, hand-parameterized meshes with shared construction techniques
 
 ### GitHub Pages
 
-The publishable directory is `docs/` on `main`. Set Pages to **Deploy from a branch**, **main**, **/docs**. The HTML has no root-relative links or network dependencies. After deployment the browser suite can run against the actual project URL with `npm run browser -- https://chxei.github.io/sloppy-racing/`.
+The game is at `sloppy-racing/docs/index.html` in `AI-slop`. If GitHub Pages serves `main` from **/ (root)**, test the deployed game with `npm run browser -- https://chxei.github.io/AI-slop/sloppy-racing/docs/`.
 
 Three.js is distributed under MIT. Barlow Condensed and Noto Sans Georgian are distributed under SIL OFL 1.1. The build carries their notices. Model and manufacturer names identify the vehicles. This project is independent of the manufacturers.
