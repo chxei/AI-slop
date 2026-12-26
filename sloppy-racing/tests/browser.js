@@ -84,6 +84,10 @@ async function check(software) {
     await page.evaluate(() => document.fonts.ready)
     await go()
     assert.equal(await page.title(), 'sloppy racing')
+    const version = page.locator('#version')
+    assert(await version.isVisible())
+    const label = await version.innerText()
+    assert.match(label, /^v\d+\.\d+\.\d+$/)
     await press('F2')
     await go()
     assert.match(await page.locator('#monitor').textContent(), software ? /Canvas 2D/ : /WebGL 2/)
@@ -113,6 +117,7 @@ async function check(software) {
     await click('language')
     await go()
     assert.equal(await page.locator('html').getAttribute('lang'), 'ka')
+    assert.equal(await version.innerText(), label)
     await page.evaluate(() =>
       document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'გ', code: 'KeyG', bubbles: true })),
     )

@@ -136,6 +136,12 @@ header {
   height: 1em;
   margin-right: 0.23em;
 }
+#version {
+  margin-left: 0.9em;
+  font: 700 0.88rem/1 Noto, sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
 nav {
   gap: 0.63em;
 }
@@ -699,5 +705,19 @@ option {
   }
   #stats .metric {
     font-size: 1.35em;
+  }
+}
+@media (max-width: 420px) {
+  header {
+    left: 12px;
+    right: 12px;
+  }
+  .brand {
+    padding-bottom: 0.75em;
+  }
+  #version {
+    position: absolute;
+    bottom: 0;
+    right: 0;
   }
 }

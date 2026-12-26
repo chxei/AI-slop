@@ -1,5 +1,6 @@
 import { images } from './assets.js'
 import { build } from 'esbuild'
+import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 const read = (p) => readFileSync(p, 'utf8')
 const fonts = [
@@ -45,6 +46,13 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <style>${faces}${read('src/style.css')}</style></head>
 <body>${images()}${read('src/layout.html')}<script>${result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script>
 <!-- ${licenses.replaceAll('--', '—')} --></body></html>`
+// Hash the game before inserting its version so identical rebuilds keep their number.
+const previous = JSON.parse(read('version.json'))
+const sha256 = hash('sha256', html)
+const changed = sha256 !== previous.sha256
+const version = changed ? previous.version.replace(/\d+$/, (patch) => Number(patch) + 1) : previous.version
+const game = html.replace('{{VERSION}}', version)
 mkdirSync('docs', { recursive: true })
-writeFileSync('docs/index.html', html)
-console.log('Standalone game:', Buffer.byteLength(html), 'bytes')
+writeFileSync('docs/index.html', game)
+if (changed) writeFileSync('version.json', JSON.stringify({ version, sha256 }, null, 2) + '\n')
+console.log('Standalone game v' + version + ':', Buffer.byteLength(game), 'bytes')
