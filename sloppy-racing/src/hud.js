@@ -126,7 +126,7 @@ export function instruments(canvas, t) {
         color,
       )
     }
-    // Track-up local map, drawn from the road centerline.
+    // Keep the map axes fixed and leave more room ahead of the car.
     const mx = 137,
       my = H - 138,
       base = r.track.get(a.s)
@@ -137,8 +137,7 @@ export function instruments(canvas, t) {
     ctx.arc(0, 0, 99, 0, 7)
     ctx.fill()
     ctx.clip()
-    ctx.translate(0, 38)
-    ctx.rotate(base.yaw)
+    ctx.translate(-38 * Math.sin(base.yaw), 38 * Math.cos(base.yaw))
     for (const [color, width] of [
       ['#121e27', 12],
       ['#ecf2f7', 5],
@@ -159,7 +158,7 @@ export function instruments(canvas, t) {
       ctx.arc((x - base.x) * 0.35, (z - base.z) * 0.35, 3.9, 0, 7)
       ctx.fill()
     }
-    ctx.rotate(-base.yaw)
+    ctx.rotate(base.yaw + a.yaw)
     ctx.fillStyle = amber
     ctx.fill(new Path2D('M0 -14L10 9L0 5L-10 9Z'))
     ctx.restore()

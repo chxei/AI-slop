@@ -44,6 +44,16 @@ async function check(software) {
         if (this.canvas.id === 'hud') window.labels.push(String(args[0]))
         return write.call(this, ...args)
       }
+      // The minimap arrow is the HUD's filled Path2D. Read its final canvas rotation.
+      const fill = CanvasRenderingContext2D.prototype.fill
+      window.mapHeadings = []
+      CanvasRenderingContext2D.prototype.fill = function (...args) {
+        if (this.canvas.id === 'hud' && args[0] instanceof Path2D) {
+          const { a, b } = this.getTransform()
+          window.mapHeadings.push(Math.atan2(b, a))
+        }
+        return fill.call(this, ...args)
+      }
       const connect = DynamicsCompressorNode.prototype.connect
       DynamicsCompressorNode.prototype.connect = function (dest) {
         window.analyser = this.context.createAnalyser()
@@ -161,6 +171,12 @@ async function check(software) {
       assert(width >= Math.floor(1280 * 0.72) && width < 1280)
     }
     await page.keyboard.up('Shift')
+    if (software) {
+      await page.keyboard.down('d')
+      await go(3)
+      await page.keyboard.up('d')
+      assert(await page.evaluate(() => window.mapHeadings.at(-1) > 0), 'arrow follows steering on the straight')
+    }
     await press('g')
     await page.selectOption('#quality', '0')
     await page.locator('dialog [data-act=weather2]').click()
@@ -197,6 +213,8 @@ async function check(software) {
       await page.keyboard.down('w')
       for (let i = 0; i < 16 && !(await page.locator('dialog').isVisible()); i++) await go(100)
       assert.match(await page.locator('dialog').innerText(), /personal best/i)
+      const headings = await page.evaluate(() => window.mapHeadings)
+      assert(Math.max(...headings) > 0.8 && Math.min(...headings) < -0.8, 'arrow follows both coastal bends')
       await snap('result')
       const record = await page.evaluate(() =>
         Object.keys(localStorage).find((k) => k.includes('/nc/coast/')),
