@@ -33,7 +33,7 @@ Open [docs/index.html](docs/index.html) directly in Chrome. On GitHub, download 
 
 Bindings use physical key locations on English and Georgian keyboards. Use Tab and Enter to operate focused buttons. Camera motion defaults to the browser's reduced-motion preference.
 
-**Cornering.** Brake before the apex. Tap the brake while steering to start a slide, apply throttle to hold it and countersteer to recover. The handbrake gives a larger angle. Sustained contact with the shoulder or barriers costs speed. The corner guide adapts to grip and shows when to brake.
+**Cornering.** Brake before the apex. Tap the brake while steering to start a slide, apply throttle to hold it and countersteer to recover. The handbrake gives a larger angle. More chevrons light up beside **DRIFT** as the rear slides farther out. Sustained contact with the shoulder or barriers costs speed. The corner guide adapts to grip and shows when to brake.
 
 **Shifting.** Automatic control changes gears on the same physical gearbox. Manual control holds the selected gear at the limiter and refuses an over-revving downshift. It engages first at a stop. The K-swap's shift lights start at 10,000 RPM.
 
@@ -71,6 +71,7 @@ node tests/visual.js
 | `model.js`, `body.js`, `cabin.js`, `fascia.js`, `lenses.js`, `wheel.js` | Vehicle assembly, body profiles, glazing, bumper details, lamp textures and wheels |
 | `mesh.js`, `art.js` | Shared geometry, texture helpers and scenery art |
 | `world.js`, `render.js`, `showroom.js` | Chunks, instancing, shadows, environment maps, camera, inspection and live graphics |
+| `drift.js` | Rear tire paths, skid marks, tire smoke and wet-road spray |
 | `software.js` | 2D projection when WebGL 2 is unavailable |
 | `audio.js` | Web Audio voices, boost, sirens, impacts, tire noise and garage preview |
 | `main.js`, `ui.js`, `hud.js`, `layout.html`, `style.css` | Frame loop, input, persistence, bilingual menus and instruments |

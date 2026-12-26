@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { group, paint, mesh, grid, texture, bake } from './mesh.js'
 
+export const wheelOffset = (c) => c.width / 2 - 0.136
+
 // Spoke groups, fork angle, blade width, face colour and rim/tyre ratio.
 const wheels = {
   nc: [7, 0.107, 0.028, 0xc9cbd1, 0.715],

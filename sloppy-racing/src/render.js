@@ -5,7 +5,8 @@ import { landscape } from './world.js'
 import { showroom } from './showroom.js'
 import { weather } from './tracks.js'
 import { clamp, mix } from './cars.js'
-import { vec, decal, dispose, solid, mesh, texture } from './mesh.js'
+import { vec, decal, dispose, mesh, texture } from './mesh.js'
+import { driftEffects } from './drift.js'
 import { fallback } from './software.js'
 
 function course(r) {
@@ -56,27 +57,8 @@ function course(r) {
     scene.add(m)
     return { m, reflections }
   })
-  const marks = Array.from({ length: 144 }, () => {
-    const mat = solid(0x13151b)
-    mat.transparent = true
-    mat.opacity = 0.72
-    const m = mesh(scene, new T.PlaneGeometry(0.232, 1.2), mat)
-    m.visible = false
-    return m
-  })
-  const haze = Array.from({ length: 38 }, () => {
-    const m = new T.Sprite(
-      new T.SpriteMaterial({ map: glow, color: 0xdce5e8, transparent: true, depthWrite: false }),
-    )
-    m.visible = false
-    scene.add(m)
-    return m
-  })
+  const tires = driftEffects(scene, r)
   let lastWeather = -1,
-    lastMark = -20,
-    lastSpray = -20,
-    mark = 0,
-    particle = 0,
     followX = p.x,
     drift = 0
   const target = vec()
@@ -136,47 +118,18 @@ function course(r) {
           beam.material.opacity = a.braking ? 0.95 : 0.45
         }
       }
-      const spray = wi === 2 && !road.tunnel && p.v > 7 && p.s - lastSpray > 0.85
-      const skid = p.drift > 0.12 && p.s - lastMark > 0.59
-      if (skid || spray) {
-        for (const sign of [-1, 1]) {
-          const x = p.x + sign * p.c.width * 0.4 - p.yaw
-          const pos = t.point(p.s - p.c.base * 0.5, x, 0.044)
-          if (skid) {
-            const m = marks[mark++ % marks.length]
-            m.visible = true
-            m.position.set(...pos)
-            m.rotation.set(-Math.PI / 2 + road.grade, -road.yaw - p.yaw, -road.bank, 'YXZ')
-          }
-          if (level || (skid && mark % 4 < 2)) {
-            const f = haze[particle++ % haze.length]
-            f.position.set(...pos)
-            f.visible = true
-            f.userData.born = time
-            f.userData.opacity = skid ? 0.87 : 0.32
-          }
-        }
-        if (skid) lastMark = p.s
-        if (spray) lastSpray = p.s
-      }
-      for (const f of haze)
-        if (f.visible) {
-          const life = time - f.userData.born
-          f.position.y += delta * 1.22
-          f.scale.setScalar(1 + life * 3)
-          f.material.opacity = f.userData.opacity * (1 - life / 0.83)
-          f.visible = life < 0.83
-        }
+      tires(level)
       const speed = clamp(p.v / 86)
       const rate = 1 - Math.exp(-delta * 8)
       followX = mix(followX, p.x, rate)
       drift = mix(drift, p.slip, rate)
       const shake = motion ? p.hit * 0.21 * Math.sin(time * 89) : 0
-      const dist = p.c.length * 0.5 + 3.91 + (motion ? speed * 0.32 : 0)
+      const slide = motion ? Math.abs(drift) : 0
+      const dist = p.c.length * 0.5 + 3.91 + (motion ? speed * 0.32 : 0) + 1.65 * slide
       const height = 1.52 + p.c.height * 0.47 + (motion ? -p.accel * 0.012 : 0)
       camera.position.set(...t.point(p.s - dist, followX - drift * 2 + shake, height + shake))
       backdrop.position.copy(camera.position)
-      target.set(...t.point(p.s + 13, p.x + p.side * 0.29, 0.75))
+      target.set(...t.point(p.s + 13, p.x + p.side * 0.29, 0.75 - slide * 1.1))
       camera.lookAt(target)
       camera.rotateZ(-road.bank * 0.46 + (motion ? p.roll * 0.42 + shake * 0.26 : 0))
       camera.aspect = w / h

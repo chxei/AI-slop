@@ -1,7 +1,7 @@
 import { glowMap } from './art.js'
 import * as T from 'three'
 import { group, paint, solid, mesh, block, ball, texture, bake } from './mesh.js'
-import { wheel } from './wheel.js'
+import { wheel, wheelOffset } from './wheel.js'
 import { bodywork } from './body.js'
 import { cabin } from './cabin.js'
 import { fascia } from './fascia.js'
@@ -72,7 +72,7 @@ export function model(c, detail = true, cop = false) {
     for (const s of [-1, 1]) {
       const knuckle = group(),
         tire = master.clone()
-      knuckle.position.set(s * (w - 0.136), r, z)
+      knuckle.position.set(s * wheelOffset(c), r, z)
       // Face both hubs outward and keep the sidewall lettering readable.
       tire.scale.set(s, 1, -s)
       if (detail) ball(knuckle, caliper, s * 0.068, 0, r * 0.51, 0.021, r * 0.26, r * 0.115)

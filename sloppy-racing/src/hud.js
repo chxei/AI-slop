@@ -163,7 +163,27 @@ export function instruments(canvas, t) {
     ctx.fillStyle = amber
     ctx.fill(new Path2D('M0 -14L10 9L0 5L-10 9Z'))
     ctx.restore()
-    if (a.drift > 0.1) text(t('DRIFT', 'დრიფტი'), W / 2, H - 65, 37, amber, 'center', true)
+    if (a.drift > 0.1) {
+      ctx.save()
+      ctx.translate(W / 2, H - 76)
+      const half = t(48, 97)
+      box(-half - 41, -24, 2 * half + 82, 48)
+      text(t('DRIFT', 'დრიფტი'), 0, t(12, 9), 35, amber, 'center', true)
+      // Light successive chevrons as the rear steps out.
+      ctx.lineWidth = 4
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = Math.abs(a.slip) > 0.16 * i ? amber : '#43505d'
+        ctx.beginPath()
+        for (const side of [-1, 1]) {
+          const x = side * (half + i * 10)
+          ctx.moveTo(x, -9)
+          ctx.lineTo(x + side * 6, 0)
+          ctx.lineTo(x, 9)
+        }
+        ctx.stroke()
+      }
+      ctx.restore()
+    }
     const x = W - 168,
       y = H - 166,
       end = c.id === 'nc' ? 12000 : Math.ceil((c.limit + 500) / 1000) * 1000

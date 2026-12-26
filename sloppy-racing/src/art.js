@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { texture } from './mesh.js'
+import { clamp, mix } from './cars.js'
 export function random(seed) {
   return () => ((seed = (Math.imul(1664525, seed) + 1013904223) | 0) >>> 0) / 4294967296
 }
@@ -139,6 +140,51 @@ export function glowMap() {
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 128, 128)
   })
+}
+
+// Layer coarse billows and fine wisps once, then rotate the same cloud as it rises.
+export function smokeMap() {
+  return texture(128, 128, (ctx, w, h) => {
+    const rng = random(58)
+    const image = ctx.createImageData(w, h)
+    const noise = new Float32Array(w * h)
+    for (let size = 32; size >= 1; size /= 2) {
+      const stride = w / size + 1
+      const grid = Float32Array.from({ length: stride * stride }, () => rng() - 0.5)
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const i = Math.floor(y / size) * stride + Math.floor(x / size)
+          const u = (x % size) / size
+          const a = mix(grid[i], grid[i + 1], u)
+          const b = mix(grid[i + stride], grid[i + stride + 1], u)
+          noise[y * w + x] += mix(a, b, (y % size) / size) * Math.sqrt(size / 32)
+        }
+    }
+    noise.forEach((n, i) => {
+      const d = Math.hypot((i % w) - 64, Math.floor(i / w) - 64) / 64
+      const shade = 232 + n * 48
+      const alpha = clamp((1 - d) * 3) * clamp(1.2 - d * 1.4 + n * 0.85)
+      image.data.set([shade, shade + 3, shade + 7, 255 * alpha], i * 4)
+    })
+    ctx.putImageData(image, 0, 0)
+  })
+}
+
+export function rubberMap() {
+  const map = texture(64, 256, (ctx, w, h) => {
+    const rng = random(36)
+    for (let x = 0; x < w; x++) {
+      const edge = clamp(Math.min(x, w - 1 - x) / 8)
+      const tread = (x % 16 < 2 ? 0.48 : 0.82) + rng() * 0.18
+      ctx.fillStyle = '#090b11'
+      for (let y = 0; y < h; y++) {
+        ctx.globalAlpha = edge * tread * (0.67 + rng() * 0.33)
+        ctx.fillRect(x, y, 1, 1)
+      }
+    }
+  })
+  map.wrapT = T.RepeatWrapping
+  return map
 }
 
 export function verge() {

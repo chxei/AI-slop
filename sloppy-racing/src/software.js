@@ -1,6 +1,7 @@
 import { weather } from './tracks.js'
 import { cars } from './cars.js'
-import { sky, picture, surface } from './art.js'
+import { sky, picture, surface, smokeMap } from './art.js'
+import { tireTrails, plume } from './drift.js'
 
 // Each row from scripts/sprites.js holds one garage view and one chase view.
 export function profile(ctx, c, x = 0, y = 0, w = ctx.canvas.width, h = ctx.canvas.height) {
@@ -50,7 +51,8 @@ function rear(ctx, a, x, y, k, time) {
 export function fallback(canvas) {
   const ctx = canvas.getContext('2d')
   const grain = ctx.createPattern(surface(512).image, 'repeat')
-  let backdrop, last, course
+  const smoke = smokeMap().image
+  let backdrop, last, course, run, sample
   return {
     type: 'Canvas 2D',
     draw(c, view, r, opts) {
@@ -62,6 +64,10 @@ export function fallback(canvas) {
         canvas.height = Math.round(h * q)
       }
       ctx.setTransform(q, 0, 0, q, 0, 0)
+      if (run !== r) {
+        run = r
+        sample = r && tireTrails(r, true)
+      }
       const index = r ? r.opts.weather : -1
       if (last !== index || course !== r?.opts.track) {
         course = r?.opts.track
@@ -172,13 +178,37 @@ export function fallback(canvas) {
           }
         }
         for (const a of r.actors)
-          if ((a === p || !a.time) && a.s >= s && a.s < s + 3) {
-            if (a.s >= p.s) {
-              const [x, y, k] = project(a.s, a.x)
-              rear(ctx, a, x, y, k * 1.25, r.elapsed)
-            }
+          if (a !== p && !a.time && a.s >= p.s && a.s >= s && a.s < s + 3) {
+            const [x, y, k] = project(a.s, a.x)
+            rear(ctx, a, x, y, k * 1.25, r.elapsed)
           }
       }
+      const trails = sample(opts.quality)
+      for (const trail of trails) {
+        if (!trail.length) continue
+        ctx.fillStyle = '#090b11'
+        ctx.globalAlpha = trail.at(-1).mark * 0.68
+        ctx.beginPath()
+        for (const { s, x } of trail) ctx.lineTo(...project(s, x - 0.14))
+        for (let i = trail.length - 1; i >= 0; i--) ctx.lineTo(...project(trail[i].s, trail[i].x + 0.14))
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+      const [x, y, k] = project(p.s, p.x)
+      rear(ctx, p, x, y, k * 1.25, r.elapsed)
+      for (const trail of trails)
+        for (const point of trail) {
+          const puff = plume(point, r.elapsed, opts.quality)
+          if (!puff) continue
+          const [x, y, k] = project(point.s, puff.x)
+          ctx.save()
+          ctx.translate(x, y - k * puff.y)
+          ctx.rotate(puff.rotation)
+          ctx.scale(k * puff.width, k * puff.height)
+          ctx.globalAlpha = puff.opacity
+          ctx.drawImage(smoke, -0.5, -0.5, 1, 1)
+          ctx.restore()
+        }
     },
   }
 }

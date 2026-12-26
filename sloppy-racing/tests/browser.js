@@ -176,10 +176,13 @@ async function check(software) {
       assert(width >= Math.floor(1280 * 0.72) && width < 1280)
     }
     await page.keyboard.up('Shift')
+    await page.keyboard.down('d')
+    await page.keyboard.down('Space')
+    assert((await go(3)).includes('DRIFT'))
+    await snap('drift')
+    await page.keyboard.up('Space')
+    await page.keyboard.up('d')
     if (software) {
-      await page.keyboard.down('d')
-      await go(3)
-      await page.keyboard.up('d')
       assert(await page.evaluate(() => window.mapHeadings.at(-1) > 0), 'arrow follows steering on the straight')
     }
     await press('g')
