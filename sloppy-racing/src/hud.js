@@ -111,9 +111,10 @@ export function instruments(canvas, t) {
       )
     }
     const turn = corner(r.track, a.s, c.grip * r.grip)
-    if (turn && turn.distance < 430) {
-      const brake =
-        (a.v * a.v - turn.speed * turn.speed) / (17 * r.grip) > turn.distance - 30 && a.v > turn.speed
+    const brakeAt = turn && (a.v * a.v - turn.speed * turn.speed) / (17 * r.grip) + 30
+    // At high speed the braking point can be beyond the usual 430 m preview.
+    if (turn && turn.distance < Math.max(430, brakeAt + 2 * a.v)) {
+      const brake = turn.distance < brakeAt && a.v > turn.speed
       const color = brake ? danger : amber
       box(W * 0.5 - 123, 27, 246, 67)
       text(turn.right ? '↱' : '↰', W * 0.5 - 104, 75, 42, color)

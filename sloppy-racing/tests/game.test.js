@@ -32,6 +32,23 @@ test('10 garage cars and 13 drivetrain configurations', () => {
     }
   }
 })
+test('each drivetrain can reach its garage top speed on a straight without nitro', () => {
+  for (const [car, c] of cars.entries()) {
+    const top = c.top || benchmark(c)[1]
+    for (const box of c.boxes.keys()) {
+      for (const track of tracks.keys()) {
+        const r = race({ ...opts, car, box, track, nitro: false })
+        let peak = 0
+        while (!r.player.time && r.elapsed < 360) {
+          if (r.tick % 10 === 0) testDriver(r)
+          step(r, r.player.input)
+          if (r.track.get(r.player.s).k === 0) peak = Math.max(peak, r.player.v * 3.6)
+        }
+        assert(peak >= top, `${c.name} ${r.player.box.label} on ${r.track.id}: ${peak} of ${top} km/h`)
+      }
+    }
+  }
+})
 test('manual limiter, power cut, rev matching and unsafe shift rejection', () => {
   const a = vehicle(cars[0])
   run(a, 6, gas, true)

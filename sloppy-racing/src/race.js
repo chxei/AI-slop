@@ -53,6 +53,7 @@ export function recordKey(r) {
   return [
     r.player.c.id,
     r.track.id,
+    r.track.length,
     r.player.box.label,
     +o.manual,
     r.mixed ? 'mixed' : weather[o.weather].id,

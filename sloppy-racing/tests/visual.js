@@ -1,4 +1,5 @@
 import { cars } from '../src/cars.js'
+import { tracks } from '../src/tracks.js'
 import { images } from '../scripts/assets.js'
 // Render deliberate viewpoints in the same WebGL renderer without adding release cheats.
 import { chromium } from 'playwright'
@@ -65,7 +66,7 @@ try {
     pass: [1, 4, 1853, 'gt2'],
     rain: [1, 2, 3920, 'gt2'],
     snowfall: [1, 4, 248, 'gt2'],
-    finish: [1, 1, 5974, 'gt2'],
+    finish: [1, 1, tracks[1].length - 26, 'gt2'],
   })) {
     assert.equal(await page.evaluate((args) => window.shot(args), args), 'WebGL 2')
     await page.screenshot({ path: 'test-results/' + label + '.png' })

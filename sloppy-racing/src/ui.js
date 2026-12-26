@@ -58,7 +58,7 @@ function trackArt(i) {
   const end = track.get(track.length),
     angle = Math.atan2(-end.z, end.x)
   ctx.rotate(angle - 0.85)
-  const scale = 0.053
+  const scale = 260 / Math.hypot(end.x, end.z)
   ctx.lineJoin = 'round'
   ctx.beginPath()
   for (const p of track.samples)
